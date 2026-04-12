@@ -88,12 +88,11 @@ with c2:
     st.markdown("""
     <div class="sim-card">
         <div class="sim-icon">📊</div>
-        <div class="badge">PROYECTOS 2 & 3</div>
+        <div class="badge">PROYECTO 2</div>
         <h2>Simulador TCP</h2>
         <p>
             Comparativa de rendimiento entre <strong>TCP BBR vs Cubic</strong>
-            sobre enlaces LEO con Handover satelital.
-            Incluye escenarios climáticos de Lima e Iquitos.
+            sobre un enlace genérico satelital con Handover y atenuación pluvial.
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -102,17 +101,16 @@ with c2:
 with c3:
     st.markdown("""
     <div class="sim-card">
-        <div class="sim-icon">🌦️</div>
-        <div class="badge">PRÓXIMAMENTE</div>
-        <h2>Atenuación por Lluvia</h2>
+        <div class="sim-icon">🌧️</div>
+        <div class="badge">PROYECTO 3</div>
+        <h2>Starlink Perú</h2>
         <p>
-            Modelo ITU-R de atenuación atmosférica para distintas regiones
-            geográficas del Perú. Visualización de la degradación de señal
-            en bandas Ku y Ka.
+            Diseño exhaustivo de <strong>TCP Cubic vs BBR</strong> para el enlace
+            San Juan de Miraflores. Incluye modelos por escenario, Gen de equipo y fórmulas.
         </p>
     </div>
     """, unsafe_allow_html=True)
-    st.button("🔒 En desarrollo", disabled=True, use_container_width=True)
+    st.page_link("pages/3_🇵🇪_Simulador_Starlink.py", label="▶ Abrir Simulador", use_container_width=True)
 
 # ── Footer ───────────────────────────────────────────────────────────────────
 st.divider()

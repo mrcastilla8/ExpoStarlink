@@ -271,7 +271,7 @@ with st.sidebar:
 
     st.markdown("---")
     st.markdown(
-        "<div style='font-size:.78rem;color:#4a7090;text-align:center;'>LEO Starlink · Lima-Surco PoP<br>UNMSM — Lab. de Redes</div>",
+        "<div style='font-size:.78rem;color:#4a7090;text-align:center;'>LEO Starlink<br>UNMSM — Lab. de Redes</div>",
         unsafe_allow_html=True
     )
 
@@ -289,7 +289,7 @@ st.markdown("""
     </h1>
     <p style="color:#6a90b0;margin-top:.4rem;max-width:620px;margin-left:auto;margin-right:auto;">
         Comparación de protocolos de control de congestión sobre un enlace satelital 
-        Starlink <strong>(Lima-Surco PoP)</strong> con eventos de Handover y atenuación pluvial.
+        Starlink con eventos de Handover y atenuación pluvial.
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -394,7 +394,7 @@ st.markdown("""
     💡 <strong>Handover LEO:</strong> Cada <em>~{interval}s</em>, el terminal Starlink conmuta de un satélite a otro 
     (líneas rojas punteadas). El pico de latencia <strong>≈+100ms</strong> dura ~200ms y es inevitable 
     en órbitas LEO con separación orbital estándar de Starlink v2. El jitter de ±5ms representa 
-    la variabilidad atmosférica típica en Lima-Surco.
+    la variabilidad atmosférica.
 </div>
 """.format(interval=handover_interval), unsafe_allow_html=True)
 
@@ -526,14 +526,10 @@ st.markdown("""
     <ul style="color:#6a90b0;margin:0;padding-left:1.4rem;line-height:2.2;font-size:.875rem;">
         <li><strong style="color:#8fafc7;">Perfil RTT Starlink:</strong> 
             Base 30ms · Handover +100ms / 200ms · Jitter Gaussiano σ=5ms</li>
-        <li><strong style="color:#8fafc7;">Lima-Surco PoP:</strong> 
-            Punto de presencia de Starlink más cercano a la UNMSM</li>
         <li><strong style="color:#8fafc7;">TCP Cubic RFC 8312:</strong> 
             C=0.4, β=0.7, crecimiento cúbico post-pérdida</li>
         <li><strong style="color:#8fafc7;">TCP BBR v1 (Google 2016):</strong> 
             Control basado en BDP=BW×RTT_min, gain=1.25 en probe_bw</li>
-        <li><strong style="color:#8fafc7;">Atenuación por Lluvia:</strong> 
-            Pérdida escalada 0–10% conforme a intensidad ingresada (modelo simplificado)</li>
     </ul>
 </div>
 """, unsafe_allow_html=True)
