@@ -1,0 +1,37 @@
+# Especificación Técnica: Simulador de Protocolos TCP sobre Enlaces LEO
+
+## 1. Objetivo del Sistema
+Desarrollar un dashboard analítico que compare el rendimiento de TCP Cubic y TCP BBR ante las micro-interrupciones y picos de latencia típicos de la red Starlink en Perú.
+
+## 2. Stack Tecnológico
+- **Lenguaje:** Python 3.10+.
+- **Framework:** Streamlit.
+- **Gráficos:** Plotly (deben ser interactivos).
+
+## 3. Lógica de Simulación de Red
+El simulador debe modelar una sesión de transferencia de archivos constante sobre un enlace con las siguientes variables:
+
+### A. Perfil de Latencia Starlink (Lima-Surco PoP)
+- **Base RTT:** 30ms.
+- **Handover Spike:** Cada 15 segundos, insertar un pico de latencia de $+100ms$ que dure 200ms totales.
+- **Jitter Atmosférico:** Ruido gaussiano de $\pm 5ms$.
+
+### B. Modelado de Protocolos
+1. **TCP Cubic:** - Crecimiento de ventana ($cwnd$) basado en una función cúbica del tiempo.
+    - Reducción agresiva (multiplicativa) ante cualquier incremento súbito de RTT o pérdida.
+2. **TCP BBR:**
+    - Estimación de ancho de banda y tiempo de propagación mínimo.
+    - Debe mostrar mayor estabilidad (resiliencia) durante los picos de handover.
+
+## 4. Visualizaciones Requeridas
+- **Gráfico de Ventana de Congestión (CWND):** Comparativa temporal de ambos protocolos.
+- **Gráfico de Latencia vs. Tiempo:** Para identificar visualmente los puntos de handover.
+- **Indicadores de Desempeño (KPIs):**
+    - Throughput promedio (Mbps).
+    - Tiempo total de descarga para un archivo de 1GB.
+    - Porcentaje de utilización del enlace.
+
+## 5. Instrucciones para el Agente
+1. Crea un script de Streamlit con una barra lateral para ajustar la "Intensidad de Lluvia" (que aumenta la tasa de pérdida de paquetes del 0% al 10%).
+2. Usa `plotly.graph_objects` para permitir que el usuario haga zoom en los momentos exactos del "Handover".
+3. Incluye una breve explicación técnica en la UI sobre por qué BBR es superior en este escenario.	

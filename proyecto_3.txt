@@ -1,0 +1,54 @@
+# Project Specification: LEO Network Transport Protocol Simulator (Starlink Peru)
+
+## 1. Contexto Académico
+Este sistema es un laboratorio de simulación para el curso de Redes y Transmisión de Datos de la UNMSM. Su objetivo es demostrar visual y técnicamente cómo los protocolos de la capa de transporte (TCP) se comportan ante las características dinámicas de una mega-constelación LEO (Starlink), específicamente en el territorio peruano.
+
+## 2. Requerimientos Técnicos (Stack)
+- **Lenguaje:** Python 3.10+
+- **Framework Web:** Streamlit (para interactividad en tiempo real).
+- **Librería de Gráficos:** Plotly (para visualizaciones dinámicas y hover data).
+- **Cómputo Numérico:** Numpy (para modelado de señales y ruido).
+
+## 3. Lógica de Simulación de Red (Backend Logic)
+
+El simulador debe modelar un enlace de datos entre un terminal en **San Juan de Miraflores (Lima)** y un satélite Starlink, con salida por el **PoP de Surco**.
+
+### A. Modelo de Latencia y Handover
+Se deben simular ciclos de 15 segundos (ventana de visibilidad de un satélite LEO).
+- **Evento de Handover:** Cada 15s ocurre una conmutación.
+- **Picos de Latencia ($L_{handover}$):** - Inicio del ciclo: Pico de ~140 ms.
+    - Fin del ciclo: Pico de ~75 ms.
+- **Latencia Base ($L_{prop}$):** 25 ms - 45 ms (rango operativo en Lima).
+
+### B. Algoritmos de Control de Congestión
+El agente debe programar dos comportamientos de la Ventana de Congestión ($cwnd$):
+1. **TCP Cubic (Estándar):**
+    - Crecimiento cóncavo/convexo basado en el tiempo desde la última pérdida.
+    - Reacción ante Jitter: Al detectar el pico de latencia del handover, debe interpretar erróneamente esto como congestión y reducir la ventana en un factor multiplicativo (ej. $cwnd = cwnd * 0.7$).
+2. **TCP BBR (Google/Optimizado):**
+    - Basado en modelo (Model-based). Estima el RTProp (Round Trip Propagation Time) y el BtlBw (Bottleneck Bandwidth).
+    - Resiliencia: Debe ignorar los picos de latencia de corta duración y mantener el flujo de datos constante.
+
+## 4. Componentes de la Interfaz (UI/UX)
+
+### Sidebar (Controles)
+- **Selector de Escenario:** "Cielo Despejado (Lima)", "Lluvia Intensa (Iquitos)", "Interferencia 5G (Zonas Urbanas)".
+- **Slider de Pérdida de Paquetes:** Rango 0% a 5%.
+- **Toggle de Protocolo:** Permitir visualizar ambos simultáneamente o uno por uno.
+- **Configuración de Hardware:** Opción de elegir entre satélite Gen 1.5 y Gen 2 (ajusta la suavidad del handover).
+
+### Main Panel
+- **Gráfico 1 (Tiempo Real):** Evolución de la Ventana de Congestión ($cwnd$) vs Tiempo.
+- **Gráfico 2:** Latencia (RTT) en ms con marcadores visuales en los puntos de handover.
+- **Métricas Clave:** Throughput efectivo (Mbps), Eficiencia del enlace (%), y cantidad de "Retransmisiones" evitadas.
+
+## 5. Fórmulas Matemáticas a Implementar
+El agente debe incluir estas referencias en la UI mediante LaTeX:
+- **Latencia Total:** $L_{total} = L_{prop} + L_{proc} + L_{queue} + L_{handover}$
+- **Throughput Ideal:** $T = \frac{WindowSize}{RTT}$
+
+## 6. Instrucciones de Generación de Código
+1. Generar una función `simulate_traffic(protocol, loss_rate, scenarios)` que devuelva un dataframe de tiempos y valores de ventana.
+2. Implementar un bucle de simulación que genere ruido gaussiano para el jitter atmosférico.
+3. Usar `st.plotly_chart` para renderizar los resultados con capacidad de zoom.
+4. Incluir una sección de "Conclusiones Técnicas" que se actualice según los resultados del gráfico (ej. si la pérdida es alta, indicar por qué BBR supera a Cubic).

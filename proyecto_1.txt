@@ -1,0 +1,27 @@
+# Especificación Técnica: Simulador de Antenas de Fase (Phased Array) - Starlink
+
+## 1. Objetivo del Sistema
+Crear una aplicación web interactiva que ilustre el concepto de "Beamforming" (formación de haces) utilizado por los terminales de Starlink para seguir satélites LEO sin movimiento mecánico.
+
+## 2. Stack Tecnológico Sugerido
+- **Librería Principal:** P5.js (JavaScript para visualización creativa).
+- **Entorno:** HTML5/CSS3 (puede ser un solo archivo index.html o integrado en Streamlit mediante componentes).
+
+## 3. Lógica Física y Matemática
+El simulador debe representar una matriz lineal de $N$ emisores (antenas).
+- **Fórmula de la Onda:** Cada emisor genera una onda esférica: $E_n = A \sin(\omega t - k r_n + \phi_n)$.
+- **Interferencia:** El campo total en un punto $(x, y)$ es la suma de todas las contribuciones: $E_{total} = \sum E_n$.
+- **Beamforming:** El sistema debe calcular el desfase $\phi_n$ necesario para que la interferencia sea constructiva en la dirección del satélite (puntero del mouse).
+
+## 4. Requerimientos de Interfaz e Interactividad
+- **Canvas Principal:** Visualización 2D de las ondas (mapa de calor o líneas de contorno).
+- **Seguimiento en Tiempo Real:** Al mover el mouse, el "haz" principal de energía debe rotar electrónicamente hacia la posición del cursor.
+- **Sliders de Control:**
+    - **Frecuencia (f):** Para ver cómo cambia la resolución del haz en bandas Ku vs Ka.
+    - **Número de Elementos (N):** Para demostrar que a más antenas, el haz es más estrecho (directividad).
+    - **Espaciado entre Antenas (d):** Para mostrar lóbulos secundarios (aliasing espacial).
+
+## 5. Instrucciones para el Agente
+1. Implementa un bucle de animación que renderice la suma de amplitudes en cada píxel.
+2. Añade una representación visual del satélite que se mueva por la parte superior de la pantalla.
+3. El color debe representar la intensidad de la señal (ej. Rojo = Máxima energía, Azul = Nulos).
