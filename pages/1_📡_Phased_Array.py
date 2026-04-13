@@ -93,8 +93,8 @@ with st.sidebar:
 
     N = st.slider(
         "Número de Antenas (N)",
-        min_value=2, max_value=32, value=8, step=1,
-        help="A mayor N, el haz principal es más estrecho (mayor directividad)."
+        min_value=1, max_value=32, value=8, step=1,
+        help="A mayor N, el haz principal es más estrecho (mayor directividad). N=1 muestra radiación isotrópica."
     )
     f = st.slider(
         "Frecuencia (GHz)",
@@ -130,8 +130,8 @@ with st.sidebar:
 import numpy as np
 lambda_m   = 3e8 / (f * 1e9)       # longitud de onda en metros
 d_m        = d * lambda_m           # espaciado real en metros
-bw_deg     = np.degrees(0.886 * lambda_m / (N * d_m))  # ancho haz -3dB aprox.
-directiv   = round(10 * np.log10(N), 1)                 # directividad aprox. dBi
+bw_deg     = np.degrees(0.886 * lambda_m / (N * d_m)) if N > 1 else 360.0  # ancho haz -3dB aprox.
+directiv   = round(10 * np.log10(N), 1) if N > 1 else 0.0                 # directividad aprox. dBi
 
 col1, col2, col3, col4 = st.columns(4)
 with col1:
@@ -165,8 +165,24 @@ st.markdown("<br>", unsafe_allow_html=True)
 CANVAS_W = 900
 CANVAS_H = canvas_h
 
+import base64
+
 html_template_path = pathlib.Path(__file__).parent.parent / "assets" / "phased_array.html"
 html_template = html_template_path.read_text(encoding="utf-8")
+
+antena_img_path = pathlib.Path(__file__).parent.parent / "antena.png"
+if antena_img_path.exists():
+    with open(antena_img_path, "rb") as img_file:
+        antena_b64 = "data:image/png;base64," + base64.b64encode(img_file.read()).decode("utf-8")
+else:
+    antena_b64 = ""
+
+satelite_img_path = pathlib.Path(__file__).parent.parent / "satelite.png"
+if satelite_img_path.exists():
+    with open(satelite_img_path, "rb") as img_file:
+        satelite_b64 = "data:image/png;base64," + base64.b64encode(img_file.read()).decode("utf-8")
+else:
+    satelite_b64 = ""
 
 # Inyectar parámetros de Python → JavaScript
 html_rendered = (
@@ -176,28 +192,9 @@ html_rendered = (
     .replace("__D__", str(round(d, 2)))
     .replace("__W__", str(CANVAS_W))
     .replace("__H__", str(CANVAS_H))
+    .replace("__ANTENA_B64__", antena_b64)
+    .replace("__SATELITE_B64__", satelite_b64)
 )
 
 st.components.v1.html(html_rendered, height=CANVAS_H + 35, scrolling=False)
 
-# ── Teoría de referencia ──────────────────────────────────────────────────────
-with st.expander("📐 Fundamento matemático del Beamforming"):
-    st.markdown(r"""
-    Cada emisor $n$ del array lineal genera una **onda esférica**:
-
-    $$E_n = A \cdot \sin\!\left(\omega t - k r_n + \phi_n\right)$$
-
-    Donde:
-    - $A$ = amplitud · $r_n$ = distancia desde antena $n$ hasta el punto de observación
-    - $k = \tfrac{2\pi}{\lambda}$ = número de onda · $\phi_n$ = desfase electrónico asignado a la antena $n$
-
-    El campo total en cualquier punto del espacio es la **suma de todas las contribuciones**:
-
-    $$E_{\text{total}}(x, y) = \sum_{n=0}^{N-1} E_n$$
-
-    Para que la interferencia sea **constructiva** en la dirección del satélite $(\theta_s)$, se calcula el desfase óptimo:
-
-    $$\phi_n = k \cdot n \cdot d \cdot \sin(\theta_s)$$
-
-    El simulador calcula este desfase en tiempo real para cada posición del cursor, recreando el comportamiento física de un **terminal Starlink**.
-    """)

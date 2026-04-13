@@ -1,359 +1,424 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="UTF-8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-  body {
-    background: #0B0F19;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-family: 'Inter', sans-serif;
-    color: #E2E8F0;
-    overflow: hidden;
-  }
+    body {
+      background: #0B0F19;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: 'Inter', sans-serif;
+      color: #E2E8F0;
+      overflow: hidden;
+    }
 
-  /* ── Status / Info Bar ─────────────────────────────────────────────────── */
-  #info-bar {
-    width: 100%;
-    background: rgba(21, 27, 43, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(42, 52, 74, 0.6);
-    display: flex;
-    gap: 2rem;
-    padding: .5rem 1.5rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: .72rem;
-    color: #94A3B8;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    align-items: center;
-  }
+    /* ── Status / Info Bar ─────────────────────────────────────────────────── */
+    #info-bar {
+      width: 100%;
+      background: rgba(21, 27, 43, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(42, 52, 74, 0.6);
+      display: flex;
+      gap: 2rem;
+      padding: .5rem 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: #94A3B8;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      align-items: center;
+    }
 
-  #info-bar .tag {
-    display: flex;
-    align-items: center;
-    gap: .4rem;
-  }
+    #info-bar .tag {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
 
-  #info-bar .tag .dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: #10B981;
-    box-shadow: 0 0 6px #10B981;
-    animation: pulse 2s ease-in-out infinite;
-  }
+    #info-bar .tag .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 6px #10B981;
+      animation: pulse 2s ease-in-out infinite;
+    }
 
-  #info-bar span b { color: #00D2FF; font-weight: 700; }
+    #info-bar span b {
+      color: #00D2FF;
+      font-weight: 700;
+    }
 
-  #info-bar .mode-badge {
-    margin-left: auto;
-    background: rgba(0, 210, 255, 0.1);
-    border: 1px solid rgba(0, 210, 255, 0.3);
-    color: #00D2FF;
-    padding: .15rem .7rem;
-    border-radius: 999px;
-    font-size: .65rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-  }
+    #info-bar .mode-badge {
+      margin-left: auto;
+      background: rgba(0, 210, 255, 0.1);
+      border: 1px solid rgba(0, 210, 255, 0.3);
+      color: #00D2FF;
+      padding: .15rem .7rem;
+      border-radius: 999px;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+    }
 
-  canvas { display: block; }
+    canvas {
+      display: block;
+    }
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.4; }
-  }
-</style>
-<!-- P5.js desde CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
-</head>
-<body>
+    @keyframes pulse {
 
-<div id="info-bar">
-  <div class="tag">
-    <div class="dot"></div>
-    <span>BEAMFORMING ACTIVO</span>
-  </div>
-  <span>TARGET: <b id="lbl-angle">0°</b></span>
-  <span>N = <b id="lbl-n">__N__</b></span>
-  <span>FREQ: <b id="lbl-f">__F__ GHz</b></span>
-  <span>SPACING: <b id="lbl-d">__D__λ</b></span>
-  <div class="mode-badge">SEGUIMIENTO ACTIVO</div>
-</div>
+      0%,
+      100% {
+        opacity: 1;
+      }
 
-<script>
-// ── Parámetros inyectados desde Python ─────────────────────────────────────
-const PARAMS = {
-  N: __N__,
-  f: __F__,
-  d: __D__,
-  W: __W__,
-  H: __H__,
-};
-
-// ── Actualizar info-bar ────────────────────────────────────────────────────
-document.getElementById("lbl-n").textContent = PARAMS.N;
-document.getElementById("lbl-f").textContent = PARAMS.f.toFixed(2);
-document.getElementById("lbl-d").textContent = PARAMS.d.toFixed(2);
-
-// ── Colores del Design System Aetheris Void ────────────────────────────────
-const DS = {
-  bg:        [11, 15, 25],    // #0B0F19
-  surface:   [21, 27, 43],    // #151B2B
-  primary:   [0, 210, 255],   // #00D2FF
-  secondary: [59, 130, 246],  // #3B82F6
-  purple:    [139, 92, 246],  // #8B5CF6
-  success:   [16, 185, 129],  // #10B981
-  text:      [226, 232, 240], // #E2E8F0
-  muted:     [148, 163, 184], // #94A3B8
-  border:    [42, 52, 74],    // #2A344A
-};
-
-// ── Paleta de campo de interferencia (Void Blue → Cyan → Purple glow) ─────
-function fieldColor(t) {
-  // t ∈ [0,1]  — mapea intensidad a color Space Tech
-  const stops = [
-    [0, 0, 128],     // Azul oscuro (MIN)
-    [0, 0, 255],     // Azul
-    [0, 255, 255],   // Cyan / Celeste
-    [0, 255, 0],     // Verde
-    [255, 255, 0],   // Amarillo
-    [255, 128, 0],   // Naranja
-    [255, 0, 0]      // Rojo (MAX)
-  ];
-  const n = stops.length - 1;
-  const i = Math.min(Math.floor(t * n), n - 1);
-  const frac = t * n - i;
-  const a = stops[i], b = stops[i + 1];
-  return [
-    a[0] + (b[0] - a[0]) * frac,
-    a[1] + (b[1] - a[1]) * frac,
-    a[2] + (b[2] - a[2]) * frac,
-  ];
-}
-
-// ── Sketch P5.js ──────────────────────────────────────────────────────────
-new p5(function(p) {
-
-  const LAMBDA = 1.0;
-  const K      = (2 * Math.PI) / LAMBDA;
-
-  // Satélite animado
-  let sat = { x: 0, y: 28, vx: 1.1 };
-
-  // Offscreen buffer para campo de interferencia
-  let pg;
-  let prevMX = -1, prevMY = -1;
-  let prevN = PARAMS.N, prevF = PARAMS.f, prevD = PARAMS.d;
-
-  // ── Cálculo de campo de interferencia ─────────────────────────────────
-  function computeField(targetX, targetY) {
-    const N  = PARAMS.N;
-    const d  = PARAMS.d * LAMBDA;
-    const W  = PARAMS.W;
-    const H  = PARAMS.H;
-
-    const arrayY      = H - 55;
-    const arrayStartX = W / 2 - ((N - 1) / 2) * d * 20;
-    const scale       = 20; // px por lambda
-
-    pg.loadPixels();
-    for (let py = 0; py < H; py++) {
-      for (let px = 0; px < W; px++) {
-        let Er = 0, Ei = 0;
-        for (let n = 0; n < N; n++) {
-          const ax  = arrayStartX + n * d * scale;
-          const ay  = arrayY;
-          const dpx = px - ax, dpy = py - ay;
-          const r   = Math.sqrt(dpx * dpx + dpy * dpy) + 1e-9;
-
-          const rn_target = Math.sqrt(
-            (ax - targetX) ** 2 + (ay - targetY) ** 2
-          );
-
-          const phase = K * r - K * rn_target;
-          const A     = 1.0 / (r * 0.02 + 1);
-
-          Er += A * Math.cos(phase);
-          Ei += A * Math.sin(phase);
-        }
-        const amp = Math.sqrt(Er * Er + Ei * Ei);
-        const t   = Math.min(amp / (N * 0.8), 1.0);
-        const [r, g, b] = fieldColor(t);
-
-        const idx = 4 * (py * W + px);
-        pg.pixels[idx]     = r;
-        pg.pixels[idx + 1] = g;
-        pg.pixels[idx + 2] = b;
-        pg.pixels[idx + 3] = 255;
+      50% {
+        opacity: 0.4;
       }
     }
-    pg.updatePixels();
-  }
+  </style>
+  <!-- P5.js desde CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+</head>
 
-  // ── Setup ────────────────────────────────────────────────────────────
-  p.setup = function() {
-    p.pixelDensity(1);
-    const cnv = p.createCanvas(PARAMS.W, PARAMS.H);
-    cnv.parent(document.body);
-    p.frameRate(60);
-    pg = p.createGraphics(PARAMS.W, PARAMS.H);
-    pg.pixelDensity(1);
-    pg.background(...DS.bg);
-  };
+<body>
 
-  // ── Draw ─────────────────────────────────────────────────────────────
-  p.draw = function() {
-    const W = PARAMS.W, H = PARAMS.H;
-    const mx = p.mouseX, my = p.mouseY;
+  <div id="info-bar">
+    <div class="tag">
+      <div class="dot"></div>
+      <span>BEAMFORMING ACTIVO</span>
+    </div>
+    <span>TARGET: <b id="lbl-angle">0°</b></span>
+    <span>N = <b id="lbl-n">__N__</b></span>
+    <span>FREQ: <b id="lbl-f">__F__ GHz</b></span>
+    <span>SPACING: <b id="lbl-d">__D__λ</b></span>
+    <div class="mode-badge">SEGUIMIENTO ACTIVO</div>
+  </div>
 
-    // Recalcular campo si el mouse se movió ≥ 3px o cambiaron parámetros
-    if (
-      Math.abs(mx - prevMX) > 3 || Math.abs(my - prevMY) > 3 ||
-      PARAMS.N !== prevN || PARAMS.f !== prevF || PARAMS.d !== prevD
-    ) {
-      const targetX = (mx > 0 && mx < W) ? mx : W / 2;
-      const targetY = (my > 0 && my < H) ? my : 80;
-      computeField(targetX, targetY);
-      document.getElementById("lbl-angle").textContent =
-        Math.round(p.degrees(Math.atan2(-(targetY - (H - 55)), targetX - W / 2))) + "°";
-      prevMX = mx; prevMY = my;
-      prevN = PARAMS.N; prevF = PARAMS.f; prevD = PARAMS.d;
+  <script>
+    // ── Parámetros inyectados desde Python ─────────────────────────────────────
+    const PARAMS = {
+      N: __N__,
+      f: __F__,
+      d: __D__,
+      W: __W__,
+      H: __H__,
+    };
+
+    // ── Actualizar info-bar ────────────────────────────────────────────────────
+    document.getElementById("lbl-n").textContent = PARAMS.N;
+    document.getElementById("lbl-f").textContent = PARAMS.f.toFixed(2);
+    document.getElementById("lbl-d").textContent = PARAMS.d.toFixed(2);
+
+    // ── Colores del Design System Aetheris Void ────────────────────────────────
+    const DS = {
+      bg: [11, 15, 25],    // #0B0F19
+      surface: [21, 27, 43],    // #151B2B
+      primary: [0, 210, 255],   // #00D2FF
+      secondary: [59, 130, 246],  // #3B82F6
+      purple: [139, 92, 246],  // #8B5CF6
+      success: [16, 185, 129],  // #10B981
+      text: [226, 232, 240], // #E2E8F0
+      muted: [148, 163, 184], // #94A3B8
+      border: [42, 52, 74],    // #2A344A
+    };
+
+    // ── Paleta de campo de interferencia (Void Blue → Cyan → Purple glow) ─────
+    function fieldColor(t) {
+      // t ∈ [0,1]  — mapea intensidad a color Space Tech
+      const stops = [
+        [0, 0, 128],     // Azul oscuro (MIN)
+        [0, 0, 255],     // Azul
+        [0, 255, 255],   // Cyan / Celeste
+        [0, 255, 0],     // Verde
+        [255, 255, 0],   // Amarillo
+        [255, 128, 0],   // Naranja
+        [255, 0, 0]      // Rojo (MAX)
+      ];
+      const n = stops.length - 1;
+      const i = Math.min(Math.floor(t * n), n - 1);
+      const frac = t * n - i;
+      const a = stops[i], b = stops[i + 1];
+      return [
+        a[0] + (b[0] - a[0]) * frac,
+        a[1] + (b[1] - a[1]) * frac,
+        a[2] + (b[2] - a[2]) * frac,
+      ];
     }
 
-    // Fondo — campo de interferencia
-    p.image(pg, 0, 0);
+    // ── Sketch P5.js ──────────────────────────────────────────────────────────
+    new p5(function (p) {
 
-    // ── Overlay grid polar tenue ────────────────────────────────────────
-    const cx = W / 2, cy = H - 55;
-    p.noFill();
-    p.stroke(0, 210, 255, 18);
-    p.strokeWeight(1);
-    for (let r = 60; r < H * 1.2; r += 80) {
-      p.ellipse(cx, cy, r * 2, r * 2);
-    }
-    // Líneas radiales
-    p.stroke(0, 210, 255, 12);
-    for (let ang = 0; ang < 180; ang += 30) {
-      const rad = p.radians(ang);
-      const len = H * 1.1;
-      p.line(
-        cx + Math.cos(rad) * len, cy - Math.sin(rad) * len,
-        cx - Math.cos(rad) * len, cy + Math.sin(rad) * len
-      );
-    }
+      // Satélite animado
+      let sat = { x: 0, y: 28, vx: 1.1 };
 
-    // ── Satélite ────────────────────────────────────────────────────────
-    sat.x += sat.vx;
-    if (sat.x > W + 50) sat.x = -50;
+      // Offscreen buffer para campo de interferencia
+      let pg;
+      let prevMX = -1, prevMY = -1;
+      let prevN = PARAMS.N, prevF = PARAMS.f, prevD = PARAMS.d;
 
-    p.push();
-    p.translate(sat.x, sat.y);
-    // Glow aura
-    p.noFill();
-    p.stroke(0, 210, 255, 35);
-    p.strokeWeight(10);
-    p.ellipse(0, 0, 44, 24);
-    // Cuerpo
-    p.noStroke();
-    p.fill(210, 228, 255);
-    p.rectMode(p.CENTER);
-    p.rect(0, 0, 24, 10, 3);
-    // Paneles solares
-    p.fill(30, 90, 200);
-    p.rect(-24, 0, 18, 6, 2);
-    p.rect( 24, 0, 18, 6, 2);
-    // Antena
-    p.stroke(180, 210, 255);
-    p.strokeWeight(1.2);
-    p.line(0, 5, 0, 14);
-    p.noStroke();
-    p.fill(200, 220, 255, 160);
-    p.ellipse(0, 16, 6, 4);
-    p.pop();
+      // ── Mapeo de parámetros físicos a visuales ────────────────────────────
+      function getVisualParams() {
+        const base_f = 12.5; 
+        const base_lambda_px = 30.0;
+        const lambda_px = base_lambda_px * (base_f / PARAMS.f);
+        const K = (2 * Math.PI) / lambda_px;
+        const ds_px = PARAMS.d * lambda_px;
+        return { lambda_px, K, ds_px };
+      }
 
-    // ── Línea de apuntamiento (antenas → satélite) ──────────────────────
-    const N  = PARAMS.N;
-    const ds = PARAMS.d * 20;
-    const arrayY      = H - 55;
-    const arrayStartX = W / 2 - ((N - 1) / 2) * ds;
+      // ── Cálculo de campo de interferencia ─────────────────────────────────
+      function computeField(targetX, targetY) {
+        const N = PARAMS.N;
+        const { K, ds_px } = getVisualParams();
+        const W = PARAMS.W;
+        const H = PARAMS.H;
 
-    p.stroke(0, 210, 255, 70);
-    p.strokeWeight(1.5);
-    p.drawingContext.setLineDash([4, 7]);
-    p.line(W / 2, arrayY, sat.x, sat.y);
-    p.drawingContext.setLineDash([]);
+        const arrayY = H - 55;
+        const arrayStartX = W / 2 - ((N - 1) / 2) * ds_px;
 
-    // ── Elementos de antena ──────────────────────────────────────────────
-    for (let n = 0; n < N; n++) {
-      const ax = arrayStartX + n * ds;
+        pg.loadPixels();
+        for (let py = 0; py < H; py++) {
+          for (let px = 0; px < W; px++) {
+            let Er = 0, Ei = 0;
+            for (let n = 0; n < N; n++) {
+              const ax = arrayStartX + n * ds_px;
+              const ay = arrayY;
+              const dpx = px - ax, dpy = py - ay;
+              const r = Math.sqrt(dpx * dpx + dpy * dpy) + 1e-9;
 
-      // Glow de emisión
-      p.noFill();
-      p.stroke(0, 210, 255, 40);
-      p.strokeWeight(8);
-      p.point(ax, arrayY - 8);
+              const rn_target = Math.sqrt(
+                (ax - targetX) ** 2 + (ay - targetY) ** 2
+              );
 
-      // Vástago
-      p.stroke(0, 180, 255);
-      p.strokeWeight(2);
-      p.line(ax, arrayY, ax, arrayY + 18);
+              const phase = K * r - K * rn_target;
+              // Caída de amplitud más suave
+              const A = 1.0 / (r * 0.015 + 1);
 
-      // Triángulo (elemento radiante)
-      p.noStroke();
-      p.fill(0, 210, 255, 220);
-      p.triangle(ax - 5, arrayY, ax + 5, arrayY, ax, arrayY - 14);
+              Er += A * Math.cos(phase);
+              Ei += A * Math.sin(phase);
+            }
+            const amp = Math.sqrt(Er * Er + Ei * Ei);
+            const n_factor = N > 1 ? N * 0.8 : 1.0;
+            const t = Math.min(amp / n_factor, 1.0);
+            const [r_c, g_c, b_c] = fieldColor(t);
 
-      // Plataforma
-      p.fill(30, 45, 80);
-      p.rect(ax - 6, arrayY + 18, 12, 5, 2);
-    }
+            const idx = 4 * (py * W + px);
+            pg.pixels[idx] = r_c;
+            pg.pixels[idx + 1] = g_c;
+            pg.pixels[idx + 2] = b_c;
+            pg.pixels[idx + 3] = 255;
+          }
+        }
+        pg.updatePixels();
+      }
 
-    // ── Plataforma base ──────────────────────────────────────────────────
-    p.noStroke();
-    // Gradiente simulado con dos rects
-    p.fill(21, 27, 43);
-    const pw = (N > 1) ? (N - 1) * ds + 64 : 80;
-    p.rect(W / 2 - pw / 2, arrayY + 23, pw, 12, 5);
-    // Borde sutil cyan
-    p.noFill();
-    p.stroke(0, 210, 255, 40);
-    p.strokeWeight(1);
-    p.rect(W / 2 - pw / 2, arrayY + 23, pw, 12, 5);
+      let antenaImg = null;
+      let sateliteImg = null;
 
-    // ── Leyenda de intensidad ─────────────────────────────────────────────
-    const lx = 14, ly = H - 170, lh = 130, lw = 10;
-    for (let i = 0; i <= lh; i++) {
-      const t = 1 - i / lh;
-      const [r, g, b] = fieldColor(t);
-      p.stroke(r, g, b);
-      p.strokeWeight(lw);
-      p.line(lx, ly + i, lx + lw - 1, ly + i);
-    }
-    // Etiquetas leyenda
-    p.noStroke();
-    p.fill(...DS.muted);
-    p.textFont("JetBrains Mono, monospace");
-    p.textSize(9);
-    p.text("MAX", lx + lw + 5, ly + 6);
-    p.text("MIN", lx + lw + 5, ly + lh + 4);
+      p.preload = function () {
+        const b64 = "__ANTENA_B64__";
+        if (b64 && b64.startsWith("data:")) {
+          antenaImg = p.loadImage(b64);
+        }
+        
+        const b64sat = "__SATELITE_B64__";
+        if (b64sat && b64sat.startsWith("data:")) {
+          sateliteImg = p.loadImage(b64sat);
+        }
+      };
 
-    // ── Label de sección ─────────────────────────────────────────────────
-    p.noStroke();
-    p.fill(...DS.muted);
-    p.textSize(9);
-    p.textAlign(p.RIGHT);
-    p.text("PATRÓN DE INTERFERENCIA  ●  BEAMFORMING ELECTRÓNICO", W - 14, H - 8);
-    p.textAlign(p.LEFT);
-  };
+      // ── Setup ────────────────────────────────────────────────────────────
+      p.setup = function () {
+        p.pixelDensity(1);
+        const cnv = p.createCanvas(PARAMS.W, PARAMS.H);
+        cnv.parent(document.body);
+        p.frameRate(60);
+        pg = p.createGraphics(PARAMS.W, PARAMS.H);
+        pg.pixelDensity(1);
+        pg.background(...DS.bg);
+      };
 
-});
-</script>
+      // ── Draw ─────────────────────────────────────────────────────────────
+      p.draw = function () {
+        const W = PARAMS.W, H = PARAMS.H;
+        const mx = p.mouseX, my = p.mouseY;
+
+        // Recalcular campo si el mouse se movió ≥ 3px o cambiaron parámetros
+        if (
+          Math.abs(mx - prevMX) > 3 || Math.abs(my - prevMY) > 3 ||
+          PARAMS.N !== prevN || PARAMS.f !== prevF || PARAMS.d !== prevD
+        ) {
+          const targetX = (mx > 0 && mx < W) ? mx : W / 2;
+          const targetY = (my > 0 && my < H) ? my : 80;
+          computeField(targetX, targetY);
+          document.getElementById("lbl-angle").textContent =
+            Math.round(p.degrees(Math.atan2(-(targetY - (H - 55)), targetX - W / 2))) + "°";
+          prevMX = mx; prevMY = my;
+          prevN = PARAMS.N; prevF = PARAMS.f; prevD = PARAMS.d;
+        }
+
+        // Fondo — campo de interferencia
+        p.image(pg, 0, 0);
+
+        // ── Overlay grid polar tenue ────────────────────────────────────────
+        const cx = W / 2, cy = H - 55;
+        p.noFill();
+        p.stroke(0, 210, 255, 18);
+        p.strokeWeight(1);
+        for (let r = 60; r < H * 1.2; r += 80) {
+          p.ellipse(cx, cy, r * 2, r * 2);
+        }
+        // Líneas radiales
+        p.stroke(0, 210, 255, 12);
+        for (let ang = 0; ang < 180; ang += 30) {
+          const rad = p.radians(ang);
+          const len = H * 1.1;
+          p.line(
+            cx + Math.cos(rad) * len, cy - Math.sin(rad) * len,
+            cx - Math.cos(rad) * len, cy + Math.sin(rad) * len
+          );
+        }
+
+        // ── Satélite ────────────────────────────────────────────────────────
+        sat.x = (mx > 0 && mx < W) ? mx : W / 2;
+        sat.y = (my > 0 && my < H) ? my : 80;
+
+        p.push();
+        p.translate(sat.x, sat.y);
+        // Glow aura
+        p.noFill();
+        p.stroke(0, 210, 255, 35);
+        p.strokeWeight(10);
+        p.ellipse(0, 0, 44, 24);
+        
+        if (sateliteImg) {
+          p.imageMode(p.CENTER);
+          const targetW = 54;
+          const targetH = targetW * (sateliteImg.height / sateliteImg.width) || 54;
+          p.image(sateliteImg, 0, 0, targetW, targetH);
+          p.imageMode(p.CORNER);
+        } else {
+          // Cuerpo
+          p.noStroke();
+          p.fill(210, 228, 255);
+          p.rectMode(p.CENTER);
+          p.rect(0, 0, 24, 10, 3);
+          // Paneles solares
+          p.fill(30, 90, 200);
+          p.rect(-24, 0, 18, 6, 2);
+          p.rect(24, 0, 18, 6, 2);
+          // Antena
+          p.stroke(180, 210, 255);
+          p.strokeWeight(1.2);
+          p.line(0, 5, 0, 14);
+          p.noStroke();
+          p.fill(200, 220, 255, 160);
+          p.ellipse(0, 16, 6, 4);
+        }
+        p.pop();
+
+        // ── Línea de apuntamiento (antenas → satélite) ──────────────────────
+        const N = PARAMS.N;
+        const { ds_px: ds } = getVisualParams();
+        const arrayY = H - 55;
+        const arrayStartX = W / 2 - ((N - 1) / 2) * ds;
+
+        p.stroke(255, 255, 255, 220);
+        p.strokeWeight(2.0);
+        p.drawingContext.setLineDash([4, 6]);
+        p.line(W / 2, arrayY, sat.x, sat.y);
+        p.drawingContext.setLineDash([]);
+
+        // ── Elementos de antena (Antenas de parche / Pines) ──────────────────
+        for (let n = 0; n < N; n++) {
+          const ax = arrayStartX + n * ds;
+
+          // Glow de emisión
+          p.noFill();
+          p.stroke(0, 210, 255, 40);
+          p.strokeWeight(8);
+          p.point(ax, arrayY - 8);
+
+          // Elemento radiante tipo "microstrip patch" simulado en corte
+          // Vástago delgado de bajada al circuito base
+          p.stroke(0, 180, 255, 100);
+          p.strokeWeight(1.5);
+          p.line(ax, arrayY, ax, arrayY + 12);
+
+          // Plaquita radiante (Patch) simulando superficie de oro/cobre
+          p.noStroke();
+          p.fill(234, 179, 8); // Color dorado para patches de RF
+          p.rect(ax - 5, arrayY - 2, 10, 3, 1);
+          
+          // Glow celeste sobre el cobre activo
+          p.fill(0, 210, 255, 200);
+          p.rect(ax - 4, arrayY - 3, 8, 1);
+        }
+
+        // ── Plataforma base (Carcasa Dishy o PCB) ────────────────────────────
+        const pw = (N > 1) ? (N - 1) * ds + 70 : 90;
+        
+        if (antenaImg) {
+          p.imageMode(p.CENTER);
+          // Escalar la imagen de la placa para que cubra la longitud de todos los patches
+          const targetW = Math.max(pw, 120);
+          const targetH = targetW * (antenaImg.height / antenaImg.width) || 30;
+          // Colocarla justo debajo de los pines
+          p.image(antenaImg, W / 2, arrayY + 10 + targetH / 2, targetW, targetH);
+          p.imageMode(p.CORNER);
+        } else {
+          // Fallback en caso de no cargar la imagen
+          p.noStroke();
+          p.fill(21, 27, 43);
+          p.rect(W / 2 - pw / 2, arrayY + 12, pw, 12, 5);
+          p.noFill();
+          p.stroke(0, 210, 255, 40);
+          p.strokeWeight(1);
+          p.rect(W / 2 - pw / 2, arrayY + 12, pw, 12, 5);
+        }
+
+        // ── Leyenda de intensidad ─────────────────────────────────────────────
+        const lx = 14, ly = H - 170, lh = 130, lw = 10;
+        for (let i = 0; i <= lh; i++) {
+          const t = 1 - i / lh;
+          const [r, g, b] = fieldColor(t);
+          p.stroke(r, g, b);
+          p.strokeWeight(lw);
+          p.line(lx, ly + i, lx + lw - 1, ly + i);
+        }
+        // Etiquetas leyenda
+        p.noStroke();
+        p.fill(...DS.muted);
+        p.textFont("JetBrains Mono, monospace");
+        p.textSize(9);
+        p.text("MAX", lx + lw + 5, ly + 6);
+        p.text("MIN", lx + lw + 5, ly + lh + 4);
+
+        // ── Label de sección ─────────────────────────────────────────────────
+        p.noStroke();
+        p.fill(...DS.muted);
+        p.textSize(9);
+        p.textAlign(p.RIGHT);
+        p.text("PATRÓN DE INTERFERENCIA  ●  BEAMFORMING ELECTRÓNICO", W - 14, H - 8);
+        p.textAlign(p.LEFT);
+      };
+
+    });
+  </script>
 </body>
+
 </html>
