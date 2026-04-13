@@ -10,30 +10,57 @@ st.set_page_config(
 # ── CSS adicional ─────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
-.stApp { background: linear-gradient(135deg, #0a0f1e 0%, #0d1b3e 60%, #0a2040 100%); }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+    color: #E2E8F0;
+}
+.stApp { background: #0B0F19; }
 
 section[data-testid="stSidebar"] {
-    background: rgba(10,15,30,0.95) !important;
-    border-right: 1px solid rgba(255,255,255,0.07) !important;
+    background: rgba(21, 27, 43, 0.92) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-right: 1px solid rgba(42, 52, 74, 0.6) !important;
 }
 
 .metric-box {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(0,180,255,0.2);
+    background: rgba(21, 27, 43, 0.7);
+    border: 1px solid rgba(42, 52, 74, 0.5);
     border-radius: 12px;
     padding: 1rem 1.2rem;
     text-align: center;
+    backdrop-filter: blur(8px);
+    transition: box-shadow .2s ease, border-color .2s ease;
 }
-.metric-box .label { color: #6a9bbf; font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; }
-.metric-box .value { color: #00d4ff; font-size:1.7rem; font-weight:700; margin-top:.2rem; }
-.metric-box .unit  { color: #3a6080; font-size:.8rem; }
+.metric-box:hover {
+    box-shadow: 0 0 0 1px rgba(0,210,255,0.25), 0 10px 24px rgba(0,210,255,0.1);
+    border-color: rgba(0, 210, 255, 0.3);
+}
+.metric-box .label { color: #94A3B8; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+.metric-box .value { color: #00D2FF; font-size: 1.65rem; font-weight: 700; margin-top: .2rem; font-family: 'JetBrains Mono', monospace; }
+.metric-box .unit  { color: #3a6080; font-size: .78rem; font-family: 'JetBrains Mono', monospace; }
 
-h1, h2, h3 { color: #e8f4ff !important; }
-p { color: #8fafc7; }
+h1, h2, h3 { color: #E2E8F0 !important; }
+p { color: #94A3B8; }
+
+hr { border-color: rgba(42, 52, 74, 0.5) !important; }
+
+.stButton > button {
+    background: linear-gradient(135deg, #00D2FF, #3B82F6) !important;
+    color: #001f28 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    transition: all .2s ease-in-out;
+}
+.stButton > button:hover {
+    box-shadow: 0 0 18px rgba(0,210,255,0.45) !important;
+    transform: translateY(-2px);
+}
 </style>
 """, unsafe_allow_html=True)
+
 
 # ── Encabezado ────────────────────────────────────────────────────────────────
 st.markdown("""

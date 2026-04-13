@@ -9,56 +9,125 @@ st.set_page_config(
 # ── Estilo global ────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
 
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+    color: #E2E8F0;
+}
 
-/* Fondo oscuro personalizado */
-.stApp { background: linear-gradient(135deg, #0a0f1e 0%, #0d1b3e 60%, #0a2040 100%); }
+/* ── Fondo principal Void Blue ──────────────────────────────────────────── */
+.stApp {
+    background: #0B0F19;
+}
 
-/* Tarjetas de simuladores */
+/* ── Sidebar con glassmorphism ──────────────────────────────────────────── */
+section[data-testid="stSidebar"] {
+    background: rgba(21, 27, 43, 0.92) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-right: 1px solid rgba(42, 52, 74, 0.6) !important;
+}
+
+/* ── Tarjetas de navegación ─────────────────────────────────────────────── */
 .sim-card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 16px;
-    padding: 2rem;
+    background: rgba(21, 27, 43, 0.7);
+    border: 1px solid rgba(42, 52, 74, 0.5);
+    border-radius: 12px;
+    padding: 2rem 1.8rem;
     text-align: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-    backdrop-filter: blur(8px);
+    /* Tonal shift sutil top-to-bottom */
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.04) 100%);
 }
 .sim-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 20px 40px rgba(0,180,255,0.15);
-    border-color: rgba(0,180,255,0.5);
+    transform: translateY(-5px);
+    box-shadow: 0 0 0 1px rgba(0,210,255,0.35), 0 20px 48px rgba(0,210,255,0.12);
+    border-color: rgba(0, 210, 255, 0.4);
 }
-.sim-card h2 { color: #e8f4ff; margin-bottom: .5rem; }
-.sim-card p  { color: #8fafc7; font-size: .95rem; line-height: 1.6; }
-.sim-icon    { font-size: 3.5rem; margin-bottom: 1rem; }
+.sim-card h2  { color: #E2E8F0 !important; margin-bottom: .5rem; font-size: 1.3rem; font-weight: 700; }
+.sim-card p   { color: #94A3B8; font-size: .93rem; line-height: 1.65; }
+.sim-icon     { font-size: 3rem; margin-bottom: 1rem; }
+
+/* ── Badge de proyecto ──────────────────────────────────────────────────── */
 .badge {
     display: inline-block;
-    background: linear-gradient(90deg, #0077cc, #00b4ff);
-    color: white;
-    font-size: .75rem;
-    font-weight: 600;
-    padding: .25rem .75rem;
+    background: linear-gradient(135deg, #00D2FF, #3B82F6);
+    color: #001f28;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: .22rem .75rem;
     border-radius: 999px;
     margin-bottom: 1rem;
-    letter-spacing: .05em;
+    letter-spacing: .08em;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ── Métricas (KPI cards) ───────────────────────────────────────────────── */
+.metric-box {
+    background: rgba(21, 27, 43, 0.7);
+    border: 1px solid rgba(42, 52, 74, 0.5);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+    backdrop-filter: blur(8px);
+    transition: box-shadow .2s ease;
+}
+.metric-box:hover {
+    box-shadow: 0 0 0 1px rgba(0,210,255,0.2), 0 8px 20px rgba(0,210,255,0.08);
+}
+.metric-box .label { color: #94A3B8; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; font-family: 'Inter', sans-serif; }
+.metric-box .value { color: #00D2FF; font-size: 1.6rem; font-weight: 700; margin-top: .2rem; font-family: 'JetBrains Mono', monospace; }
+.metric-box .unit  { color: #3a6080; font-size: .78rem; font-family: 'JetBrains Mono', monospace; }
+
+/* ── Divider / separador ────────────────────────────────────────────────── */
+hr { border-color: rgba(42, 52, 74, 0.5) !important; }
+
+/* ── Tipografía global ──────────────────────────────────────────────────── */
+h1, h2, h3 { color: #E2E8F0 !important; }
+p { color: #94A3B8; }
+
+/* ── Botones Streamlit → cyan pill ─────────────────────────────────────── */
+.stButton > button {
+    background: linear-gradient(135deg, #00D2FF, #3B82F6) !important;
+    color: #001f28 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    letter-spacing: .03em;
+    transition: all .2s ease-in-out;
+}
+.stButton > button:hover {
+    box-shadow: 0 0 18px rgba(0,210,255,0.45) !important;
+    transform: translateY(-2px);
+}
+
+/* ── Sliders → acento cyan ──────────────────────────────────────────────── */
+.stSlider [data-baseweb="slider"] [data-testid="stSliderThumb"] {
+    background: #00D2FF !important;
+    box-shadow: 0 0 10px rgba(0,210,255,0.5) !important;
 }
 </style>
 """, unsafe_allow_html=True)
 
+
 # ── Encabezado ───────────────────────────────────────────────────────────────
 st.markdown("""
 <div style="text-align:center; padding: 2.5rem 0 1.5rem;">
-    <div style="font-size:1rem; color:#00b4ff; letter-spacing:.2em; font-weight:600; text-transform:uppercase;">
+    <div style="font-size:.78rem; color:#00D2FF; letter-spacing:.22em; font-weight:700;
+                text-transform:uppercase; font-family:'JetBrains Mono',monospace;
+                margin-bottom:.6rem;">
         UNMSM · Laboratorio de Telecomunicaciones
     </div>
-    <h1 style="color:#e8f4ff; font-size:2.8rem; font-weight:700; margin:.5rem 0;">
+    <h1 style="color:#E2E8F0; font-size:2.6rem; font-weight:700; margin:.5rem 0;
+               letter-spacing:-.02em;">
         🛰️ Simuladores de Redes LEO
     </h1>
-    <p style="color:#6a90b0; font-size:1.1rem; max-width:650px; margin:0 auto;">
-        Plataforma interactiva de simulación para comunicaciones satelitales de órbita baja.
+    <p style="color:#94A3B8; font-size:1.05rem; max-width:620px; margin:.6rem auto 0;
+              line-height:1.7;">
+        Plataforma interactiva de simulación para comunicaciones satelitales Starlink de órbita baja.
         Selecciona un laboratorio para comenzar.
     </p>
 </div>
@@ -115,7 +184,14 @@ with c3:
 # ── Footer ───────────────────────────────────────────────────────────────────
 st.divider()
 st.markdown("""
-<div style="text-align:center; color:#3a5070; font-size:.85rem; padding:1rem 0;">
-    Desarrollado con ❤️ en Python · Streamlit · P5.js &nbsp;|&nbsp; UNMSM — Facultad de Ingeniería
+<div style="text-align:center; font-size:.75rem; padding:1rem 0;
+            font-family:'JetBrains Mono',monospace; letter-spacing:.04em;">
+    <span style="color:rgba(42,52,74,0.8);">──────────────────────</span>
+    &nbsp;
+    <span style="color:#2A344A;">Desarrollado en</span>
+    <span style="color:#00D2FF;"> Python</span>
+    <span style="color:#2A344A;"> · Streamlit · P5.js &nbsp;|&nbsp; UNMSM — Facultad de Ingeniería</span>
+    &nbsp;
+    <span style="color:rgba(42,52,74,0.8);">──────────────────────</span>
 </div>
 """, unsafe_allow_html=True)
