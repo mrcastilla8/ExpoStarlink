@@ -181,17 +181,4 @@ with c3:
     """, unsafe_allow_html=True)
     st.page_link("pages/3_🇵🇪_Simulador_Starlink.py", label="▶ Abrir Simulador", use_container_width=True)
 
-# ── Footer ───────────────────────────────────────────────────────────────────
-st.divider()
-st.markdown("""
-<div style="text-align:center; font-size:.75rem; padding:1rem 0;
-            font-family:'JetBrains Mono',monospace; letter-spacing:.04em;">
-    <span style="color:rgba(42,52,74,0.8);">──────────────────────</span>
-    &nbsp;
-    <span style="color:#2A344A;">Desarrollado en</span>
-    <span style="color:#00D2FF;"> Python</span>
-    <span style="color:#2A344A;"> · Streamlit · P5.js &nbsp;|&nbsp; UNMSM — Facultad de Ingeniería</span>
-    &nbsp;
-    <span style="color:rgba(42,52,74,0.8);">──────────────────────</span>
-</div>
-""", unsafe_allow_html=True)
+

@@ -187,7 +187,8 @@
         const W = PARAMS.W;
         const H = PARAMS.H;
 
-        const arrayY = H - 55;
+        // Elevamos a H - 120 para asegurar mucho espacio abajo para el equipo físico
+        const arrayY = H - 120;
         const arrayStartX = W / 2 - ((N - 1) / 2) * ds_px;
 
         pg.loadPixels();
@@ -334,7 +335,7 @@
         // ── Línea de apuntamiento (antenas → satélite) ──────────────────────
         const N = PARAMS.N;
         const { ds_px: ds } = getVisualParams();
-        const arrayY = H - 55;
+        const arrayY = H - 120;
         const arrayStartX = W / 2 - ((N - 1) / 2) * ds;
 
         p.stroke(255, 255, 255, 220);
@@ -374,11 +375,21 @@
         
         if (antenaImg) {
           p.imageMode(p.CENTER);
-          // Escalar la imagen de la placa para que cubra la longitud de todos los patches
-          const targetW = Math.max(pw, 120);
-          const targetH = targetW * (antenaImg.height / antenaImg.width) || 30;
-          // Colocarla justo debajo de los pines
-          p.image(antenaImg, W / 2, arrayY + 10 + targetH / 2, targetW, targetH);
+          const desiredW = Math.max(pw, 120);
+          const imgRatio = antenaImg.width / antenaImg.height;
+          
+          let targetW = desiredW;
+          let targetH = targetW / (imgRatio || 1);
+
+          // Limitar la altura de la imagen para que nunca se recorte por el fondo de la pantalla
+          const max_available_H = H - arrayY - 20; 
+          
+          if (targetH > max_available_H) {
+             targetH = max_available_H;
+             targetW = targetH * imgRatio;
+          }
+          
+          p.image(antenaImg, W / 2, arrayY + 14 + targetH / 2, targetW, targetH);
           p.imageMode(p.CORNER);
         } else {
           // Fallback en caso de no cargar la imagen
