@@ -140,7 +140,7 @@ c1, c2, c3 = st.columns(3, gap="large")
 
 with c1:
     st.markdown("""
-    <a href="1_Phased_Array" target="_self" style="text-decoration: none; display: block;">
+    <a href="Phased_Array" target="_self" style="text-decoration: none; display: block;">
         <div class="sim-card">
             <div class="sim-icon">📡</div>
             <div class="badge">PROYECTO 1</div>
@@ -156,7 +156,7 @@ with c1:
 
 with c2:
     st.markdown("""
-    <a href="2_Simulador_TCP" target="_self" style="text-decoration: none; display: block;">
+    <a href="Simulador_TCP" target="_self" style="text-decoration: none; display: block;">
         <div class="sim-card">
             <div class="sim-icon">📊</div>
             <div class="badge">PROYECTO 2</div>
@@ -171,7 +171,7 @@ with c2:
 
 with c3:
     st.markdown("""
-    <a href="3_Simulador_Starlink" target="_self" style="text-decoration: none; display: block;">
+    <a href="Simulador_Starlink" target="_self" style="text-decoration: none; display: block;">
         <div class="sim-card">
             <div class="sim-icon">🌧️</div>
             <div class="badge">PROYECTO 3</div>
