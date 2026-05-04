@@ -140,45 +140,48 @@ c1, c2, c3 = st.columns(3, gap="large")
 
 with c1:
     st.markdown("""
-    <div class="sim-card">
-        <div class="sim-icon">📡</div>
-        <div class="badge">PROYECTO 1</div>
-        <h2>Phased Array</h2>
-        <p>
-            Simulador visual de <strong>Beamforming</strong> electrónico.
-            Controla frecuencia, número de antenas y espaciado para ver
-            cómo Starlink apunta su haz sin partes móviles.
-        </p>
-    </div>
+    <a href="1_Phased_Array" target="_self" style="text-decoration: none; display: block;">
+        <div class="sim-card">
+            <div class="sim-icon">📡</div>
+            <div class="badge">PROYECTO 1</div>
+            <h2>Phased Array</h2>
+            <p>
+                Simulador visual de <strong>Beamforming</strong> electrónico.
+                Controla frecuencia, número de antenas y espaciado para ver
+                cómo Starlink apunta su haz sin partes móviles.
+            </p>
+        </div>
+    </a>
     """, unsafe_allow_html=True)
-    st.page_link("pages/1_📡_Phased_Array.py", label="▶ Abrir Simulador", use_container_width=True)
 
 with c2:
     st.markdown("""
-    <div class="sim-card">
-        <div class="sim-icon">📊</div>
-        <div class="badge">PROYECTO 2</div>
-        <h2>Simulador TCP</h2>
-        <p>
-            Comparativa de rendimiento entre <strong>TCP BBR vs Cubic</strong>
-            sobre un enlace genérico satelital con Handover y atenuación pluvial.
-        </p>
-    </div>
+    <a href="2_Simulador_TCP" target="_self" style="text-decoration: none; display: block;">
+        <div class="sim-card">
+            <div class="sim-icon">📊</div>
+            <div class="badge">PROYECTO 2</div>
+            <h2>Simulador TCP</h2>
+            <p>
+                Comparativa de rendimiento entre <strong>TCP BBR vs Cubic</strong>
+                sobre un enlace genérico satelital con Handover y atenuación pluvial.
+            </p>
+        </div>
+    </a>
     """, unsafe_allow_html=True)
-    st.page_link("pages/2_📊_Simulador_TCP.py", label="▶ Abrir Simulador", use_container_width=True)
 
 with c3:
     st.markdown("""
-    <div class="sim-card">
-        <div class="sim-icon">🌧️</div>
-        <div class="badge">PROYECTO 3</div>
-        <h2>Starlink Perú</h2>
-        <p>
-            Diseño exhaustivo de <strong>TCP Cubic vs BBR</strong> para el enlace
-            San Juan de Miraflores. Incluye modelos por escenario, Gen de equipo y fórmulas.
-        </p>
-    </div>
+    <a href="3_Simulador_Starlink" target="_self" style="text-decoration: none; display: block;">
+        <div class="sim-card">
+            <div class="sim-icon">🌧️</div>
+            <div class="badge">PROYECTO 3</div>
+            <h2>Starlink Perú</h2>
+            <p>
+                Diseño exhaustivo de <strong>TCP Cubic vs BBR</strong> para el enlace
+                San Juan de Miraflores. Incluye modelos por escenario, Gen de equipo y fórmulas.
+            </p>
+        </div>
+    </a>
     """, unsafe_allow_html=True)
-    st.page_link("pages/3_🇵🇪_Simulador_Starlink.py", label="▶ Abrir Simulador", use_container_width=True)
 
 
